@@ -1,0 +1,2225 @@
+/* ============================================================================
+   Apple-style redesign for «Аудиогид по Рязани»
+   Только оформление. Контент, логика и аудио-файлы не меняются.
+   ============================================================================ */
+
+/* ---------- Базовые настройки и типографика Apple (San Francisco) ---------- */
+:root {
+  --apple-font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --apple-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+html,
+body,
+.sb-body {
+  background: #030405;
+  font-family: var(--apple-font-text);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.sb-body {
+  color: #1d1d1f;
+  letter-spacing: -0.016em;
+}
+
+html body.sb-body button,
+html body.sb-body input,
+html body.sb-body select,
+html body.sb-body textarea,
+html body.sb-body .s-footer__link,
+html body.sb-body .mac-menubar__link,
+html body.sb-body .hero-notch-layout__subtitle,
+html body.sb-body .hero-notch-layout__cta-text,
+html body.sb-body .route-cta-pill,
+html body.sb-body .sb-font-p1,
+html body.sb-body .sb-font-p2,
+html body.sb-body .sb-font-p3 {
+  font-family: var(--apple-font-text);
+}
+
+.site-wrapper {
+  padding: 15px 15px 26px;
+  background: #030405;
+  box-sizing: border-box;
+}
+
+html body.sb-body h2,
+html body.sb-body h3,
+html body.sb-body h4,
+html body.sb-body h5,
+html body.sb-body h6,
+html body.sb-body .sb-font-title:not(.hero-notch-layout__title),
+html body.sb-body .sb-font-h2,
+html body.sb-body .sb-font-h3,
+html body.sb-body .sb-font-h4,
+html body.sb-body .sb-font-h5,
+#advantages-blocks .s-advantages-blocks-type-4__text .sb-font-h5,
+#script-4 .title {
+  font-family: var(--apple-font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
+}
+
+.sb-body .sb-font-title:not(.hero-notch-layout__title) {
+  font-weight: 600;
+}
+
+/* Контейнер — чуть шире и уже остальных норм */
+.sb-body .sb-container {
+  max-width: 1080px;
+}
+
+/* ============================================================================
+   HERO (первый экран) — композиция с верхней «чёлкой»-навигацией
+   ============================================================================ */
+html {
+  scroll-behavior: smooth;
+}
+
+#main.s-main-type-3.hero-notch-layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  min-height: calc(100vh - 41px);
+  min-height: calc(100svh - 41px);
+  padding: 0;
+  border-radius: 17px 17px 0 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: left;
+  background: #030405;
+}
+
+#main.s-main-type-3.hero-notch-layout .sb-background-image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  overflow: hidden;
+  background-position: center 42%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+#main.s-main-type-3.hero-notch-layout .sb-background-overlay {
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 9, 20, 0.44) 0%,
+    rgba(4, 9, 20, 0.1) 16%,
+    rgba(4, 9, 20, 0.04) 44%,
+    rgba(4, 9, 20, 0.56) 76%,
+    rgba(4, 8, 16, 0.9) 100%
+  );
+  opacity: 1 !important;
+}
+
+/* ---------- Обложка сайта в стиле экрана MacBook Pro ---------- */
+.site-frame-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10001;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Внутренняя чёрная рамка и более широкий нижний подбородок (маскирует снег внутри экрана) */
+.site-frame-mask::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 15px;
+  right: 15px;
+  bottom: 26px;
+  left: 15px;
+  border-radius: 16px 16px 2px 2px;
+  box-shadow: 0 0 0 100vmax #030405,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Внешняя тонкая алюминиевая грань корпуса MacBook Pro */
+.mac-aluminum-rim {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  right: 2px;
+  bottom: 0;
+  left: 2px;
+  border-radius: 24px 24px 0 0;
+  border-top: 2.5px solid #d5dae2;
+  border-left: 2.5px solid #959ba6;
+  border-right: 2.5px solid #959ba6;
+  border-bottom: 0;
+  box-shadow: 0 0 0 100vmax #101114,
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(3, 4, 5, 0.94);
+  box-sizing: border-box;
+}
+
+/* ---------- Плавное прогрессивное подблюривание снизу (как в новых версиях ВК) ---------- */
+.vk-bottom-blur {
+  position: fixed;
+  left: 15px;
+  right: 15px;
+  bottom: 26px;
+  height: 128px;
+  z-index: 90;
+  pointer-events: none;
+  border-radius: 0 0 2px 2px;
+  overflow: hidden;
+}
+
+.vk-bottom-blur > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.vk-bottom-blur > span:nth-child(1) {
+  height: 100%;
+  backdrop-filter: blur(0.6px);
+  -webkit-backdrop-filter: blur(0.6px);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.25) 45%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.25) 45%, #000 100%);
+}
+
+.vk-bottom-blur > span:nth-child(2) {
+  height: 88%;
+  backdrop-filter: blur(1.2px) saturate(1.02);
+  -webkit-backdrop-filter: blur(1.2px) saturate(1.02);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.24) 46%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.24) 46%, #000 100%);
+}
+
+.vk-bottom-blur > span:nth-child(3) {
+  height: 76%;
+  backdrop-filter: blur(2.2px) saturate(1.04);
+  -webkit-backdrop-filter: blur(2.2px) saturate(1.04);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.22) 48%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.22) 48%, #000 100%);
+}
+
+.vk-bottom-blur > span:nth-child(4) {
+  height: 64%;
+  backdrop-filter: blur(3.6px) saturate(1.06);
+  -webkit-backdrop-filter: blur(3.6px) saturate(1.06);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.2) 50%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.2) 50%, #000 100%);
+}
+
+.vk-bottom-blur > span:nth-child(5) {
+  height: 52%;
+  backdrop-filter: blur(5.4px) saturate(1.08);
+  -webkit-backdrop-filter: blur(5.4px) saturate(1.08);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.18) 52%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.18) 52%, #000 100%);
+}
+
+.vk-bottom-blur > span:nth-child(6) {
+  height: 40%;
+  backdrop-filter: blur(7.5px) saturate(1.1);
+  -webkit-backdrop-filter: blur(7.5px) saturate(1.1);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.16) 54%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.16) 54%, #000 100%);
+}
+
+.vk-bottom-blur > span:nth-child(7) {
+  height: 28%;
+  backdrop-filter: blur(10px) saturate(1.12);
+  -webkit-backdrop-filter: blur(10px) saturate(1.12);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.14) 56%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.14) 56%, #000 100%);
+}
+
+.vk-bottom-blur > span:nth-child(8) {
+  height: 17%;
+  backdrop-filter: blur(13px) saturate(1.14);
+  -webkit-backdrop-filter: blur(13px) saturate(1.14);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.14) 58%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.14) 58%, #000 100%);
+}
+
+@media screen and (min-width: 640px) and (max-width: 1023px) {
+  .vk-bottom-blur {
+    left: 11px;
+    right: 11px;
+    bottom: 18px;
+    height: 106px;
+  }
+}
+
+@media screen and (max-width: 639px) {
+  .vk-bottom-blur {
+    left: 8px;
+    right: 8px;
+    bottom: 15px;
+    height: 92px;
+  }
+}
+
+/* ---------- Широкая «чёлка» в стиле MacBook Pro с навигацией (без камеры) ---------- */
+.mac-menubar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10002;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 3vw, 44px);
+  padding: 0 clamp(26px, 3.4vw, 48px);
+  height: 42px;
+  max-width: calc(100vw - 56px);
+  background: #030405;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+  --glass-cool: rgba(170, 218, 255, 0.22);
+  --glass-warm: rgba(255, 214, 158, 0.16);
+}
+
+.mac-menubar.is-on-light {
+  --glass-cool: rgba(226, 238, 255, 0.18);
+  --glass-warm: rgba(255, 246, 232, 0.14);
+}
+
+.mac-menubar::before,
+.mac-menubar::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.mac-menubar::before {
+  left: -8px;
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent 7.5px,
+    #030405 8px
+  );
+}
+
+.mac-menubar::after {
+  right: -8px;
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent 7.5px,
+    #030405 8px
+  );
+}
+
+.mac-menubar__link {
+  color: rgba(244, 241, 234, 0.92);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 2px;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.mac-menubar__link:hover,
+.mac-menubar__link:focus-visible {
+  color: #ffffff;
+}
+
+.mac-menubar__link:focus-visible {
+  outline: 2px solid rgba(237, 232, 218, 0.78);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ---------- Нижняя зона: крупный заголовок слева + CTA-кнопка справа ---------- */
+#main .hero-notch-layout__content {
+  position: relative;
+  z-index: 92;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(20px, 4vw, 48px);
+  padding: 96px clamp(20px, 3.6vw, 52px) clamp(24px, 3.4vw, 44px);
+  box-sizing: border-box;
+}
+
+#main .hero-notch-layout__left {
+  max-width: 820px;
+  min-width: 0;
+}
+
+#main .hero-notch-layout__title,
+.sb-body #main .hero-notch-layout__title.sb-font-title,
+html body.sb-body #main .hero-notch-layout__title.sb-font-title {
+  margin: 0;
+  color: #efeadd;
+  font-family: "Great Vibes", cursive !important;
+  font-size: clamp(3.6rem, 9.6vw, 8.8rem);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.35);
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+#main .hero-title-cap-a {
+  position: relative;
+  display: inline;
+  white-space: nowrap;
+}
+
+#main .hero-title-cap-a__char {
+  display: inline;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  margin-right: 0.3em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#main .hero-title-cap-a__svg {
+  position: absolute;
+  left: -0.05em;
+  bottom: -0.02em;
+  width: 1.3em;
+  height: 1.12em;
+  overflow: visible;
+  color: #efeadd;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 1px 3px rgba(0, 0, 0, 0.32));
+}
+
+#main .hero-notch-layout__subtitle {
+  margin: 22px 0 0;
+  max-width: 600px;
+  color: rgba(239, 234, 221, 0.86);
+  font-size: clamp(0.95rem, 1.32vw, 1.14rem);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Кнопка-таблетка со стрелкой (как в референсе) ---------- */
+#main .hero-notch-layout__cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(18px, 2.2vw, 32px);
+  padding: 10px 10px 10px clamp(26px, 2.8vw, 40px);
+  border-radius: 999px;
+  background: #ede8da;
+  color: #0b0c0f;
+  text-decoration: none;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
+  transition: transform 0.22s ease, background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+#main .hero-notch-layout__cta:hover {
+  background: #f5f1e6;
+  transform: translateY(-2px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+}
+
+#main .hero-notch-layout__cta:active {
+  transform: translateY(0) scale(0.98);
+}
+
+#main .hero-notch-layout__cta:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+#main .hero-notch-layout__cta-text {
+  font-size: clamp(1.1rem, 1.7vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+#main .hero-notch-layout__cta-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(50px, 4.8vw, 72px);
+  height: clamp(50px, 4.8vw, 72px);
+  border-radius: 50%;
+  background: #0b0c0f;
+  color: #ede8da;
+  flex-shrink: 0;
+}
+
+#main .hero-notch-layout__cta-icon svg {
+  width: clamp(22px, 2.1vw, 30px);
+  height: clamp(22px, 2.1vw, 30px);
+  transition: transform 0.22s ease;
+}
+
+#main .hero-notch-layout__cta:hover .hero-notch-layout__cta-icon svg {
+  transform: translateX(3px);
+}
+
+.mac-menubar__link,
+#main .hero-notch-layout__cta,
+#call-to-action a.sb-button-primary.route-cta-pill,
+#script-4 .play-btn {
+  touch-action: manipulation;
+}
+
+/* ---------- Единое выравнивание контейнеров внутри рамки ---------- */
+.site-wrapper > section:not(#main):not(#script-4) > .sb-container {
+  box-sizing: border-box;
+  width: 100%;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+#text-2 .sb-row,
+#text-3 .sb-row,
+#text-3 .s-text-type-2__offset-container {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+#text-2 .sb-row > [class*="sb-col_"],
+#text-3 .sb-row > [class*="sb-col_"] {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* ---------- Адаптив для планшетов и первого блока ---------- */
+@media screen and (max-width: 900px) {
+  #main .hero-notch-layout__content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+}
+
+@media screen and (min-width: 640px) and (max-width: 1023px) {
+  .site-wrapper {
+    padding: 11px 11px 18px;
+  }
+
+  #main.s-main-type-3.hero-notch-layout {
+    min-height: calc(100vh - 29px);
+    min-height: calc(100svh - 29px);
+    border-radius: 15px 15px 0 0;
+  }
+
+  .site-frame-mask::before {
+    top: 11px;
+    right: 11px;
+    bottom: 18px;
+    left: 11px;
+    border-radius: 15px 15px 2px 2px;
+  }
+
+  .mac-aluminum-rim {
+    border-radius: 21px 21px 0 0;
+  }
+
+  .mac-menubar {
+    top: 10px;
+    height: 34px;
+    gap: 22px;
+    padding: 0 26px;
+  }
+
+  .mac-menubar__link {
+    font-size: 0.86rem;
+  }
+
+  #main .hero-notch-layout__content {
+    padding: 88px 34px 36px;
+  }
+
+  #main .hero-notch-layout__title,
+  .sb-body #main .hero-notch-layout__title.sb-font-title,
+  html body.sb-body #main .hero-notch-layout__title.sb-font-title {
+    font-size: clamp(4.2rem, 11vw, 6.2rem);
+  }
+
+  .site-wrapper > section:not(#main):not(#script-4) > .sb-container {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  #text-2.s-text-type-4,
+  #text-3.s-text-type-2 {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  #call-to-action.s-call-to-action-type-1 {
+    padding-top: 64px;
+    padding-bottom: 56px;
+  }
+
+  #advantages-blocks {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  #advantages-blocks h2 {
+    margin-bottom: 32px;
+  }
+
+  #script .sb-container iframe {
+    height: 380px !important;
+  }
+
+  #script-4 .sb-container_no-position {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    padding: 20px 28px 56px !important;
+  }
+
+  .s-back-to-top__image {
+    bottom: 30px !important;
+    right: 24px !important;
+  }
+}
+
+@media screen and (max-width: 639px) {
+  .site-wrapper {
+    padding: 8px 8px 15px;
+  }
+
+  #main.s-main-type-3.hero-notch-layout {
+    padding: 0;
+    min-height: calc(100vh - 23px);
+    min-height: calc(100svh - 23px);
+    min-height: calc(100dvh - 23px);
+    min-height: calc(var(--mobile-vh, 100dvh) - 23px);
+    height: calc(var(--mobile-vh, 100dvh) - 23px);
+    border-radius: 14px 14px 0 0;
+  }
+
+  #main.s-main-type-3.hero-notch-layout .sb-background-image {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 0;
+  }
+
+  .site-frame-mask::before {
+    top: 8px;
+    right: 8px;
+    bottom: 15px;
+    left: 8px;
+    border-radius: 14px 14px 2px 2px;
+  }
+
+  .mac-aluminum-rim {
+    top: 1.5px;
+    right: 1.5px;
+    bottom: 0;
+    left: 1.5px;
+    border-radius: 19px 19px 0 0;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    border-right-width: 2px;
+  }
+
+  .mac-menubar {
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 12px;
+    padding: 0 14px;
+    height: 30px;
+    max-width: calc(100vw - 36px);
+    border-radius: 0 0 9px 9px;
+  }
+
+  .mac-menubar::before,
+  .mac-menubar::after {
+    width: 5px;
+    height: 5px;
+  }
+
+  .mac-menubar::before {
+    left: -5px;
+    background: radial-gradient(
+      circle at 0 100%,
+      transparent 4.5px,
+      #030405 5px
+    );
+  }
+
+  .mac-menubar::after {
+    right: -5px;
+    background: radial-gradient(
+      circle at 100% 100%,
+      transparent 4.5px,
+      #030405 5px
+    );
+  }
+
+  .mac-menubar__link {
+    font-size: 0.76rem;
+    padding: 3px 0;
+  }
+
+  #main .hero-notch-layout__content {
+    padding: clamp(48px, 7svh, 76px) 18px 28px;
+    padding-bottom: max(28px, calc(16px + env(safe-area-inset-bottom, 0px)));
+    gap: clamp(14px, 2.4svh, 20px);
+  }
+
+  #main .hero-notch-layout__title,
+  .sb-body #main .hero-notch-layout__title.sb-font-title,
+  html body.sb-body #main .hero-notch-layout__title.sb-font-title {
+    font-size: clamp(3.9rem, 18.5vw, 5.6rem);
+    line-height: 1.08;
+  }
+
+  #main .hero-title-cap-a {
+    margin: 0;
+  }
+
+  #main .hero-notch-layout__subtitle {
+    margin-top: clamp(10px, 2svh, 16px);
+    font-size: 0.95rem;
+  }
+
+  #main .hero-notch-layout__cta {
+    padding: 8px 8px 8px 24px;
+    gap: 20px;
+  }
+
+  #main .hero-notch-layout__cta-text {
+    font-size: 1.08rem;
+  }
+
+  #main .hero-notch-layout__cta-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  #main .hero-notch-layout__cta-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media screen and (max-width: 639px) and (max-height: 700px) {
+  #main .hero-notch-layout__content {
+    padding: 46px 18px 22px;
+    padding-bottom: max(22px, calc(14px + env(safe-area-inset-bottom, 0px)));
+    gap: 14px;
+  }
+
+  #main .hero-notch-layout__subtitle {
+    margin-top: 10px;
+  }
+}
+
+@media screen and (max-width: 639px) and (max-height: 600px) {
+  #main .hero-notch-layout__content {
+    padding: 42px 18px 18px;
+    padding-bottom: max(18px, calc(12px + env(safe-area-inset-bottom, 0px)));
+    gap: 10px;
+  }
+
+  #main .hero-notch-layout__title,
+  .sb-body #main .hero-notch-layout__title.sb-font-title,
+  html body.sb-body #main .hero-notch-layout__title.sb-font-title {
+    font-size: clamp(3.15rem, 15.6vw, 4.1rem);
+  }
+
+  #main .hero-notch-layout__subtitle {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    line-height: 1.38;
+  }
+
+  #main .hero-notch-layout__cta {
+    padding: 6px 6px 6px 20px;
+    gap: 16px;
+  }
+
+  #main .hero-notch-layout__cta-icon {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  .mac-menubar {
+    gap: 9px;
+    padding: 0 11px;
+    height: 28px;
+  }
+
+  .mac-menubar__link {
+    font-size: 0.7rem;
+  }
+}
+
+/* ---------- Отступы при переходе по ссылкам из чёлки ---------- */
+#text-2,
+#call-to-action,
+#advantages-blocks,
+#text-3,
+#text {
+  scroll-margin-top: 56px;
+}
+
+/* ============================================================================
+   Текстовые секции
+   ============================================================================ */
+#text-2.s-text-type-4,
+#text-3.s-text-type-2 {
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+#text-2 .s-text-type-4__title,
+#text-3 .s-text-type-2 h2 {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
+  font-weight: 600;
+}
+
+#text-2 .s-text-type-4__description,
+#text-3 .sb-font-p3 {
+  font-size: 1.12rem;
+  line-height: 1.6;
+  color: #6e6e73;
+}
+
+/* Секция с заголовком «Аудиогид» */
+#text.s-text-type-1 {
+  padding-top: 56px;
+  padding-bottom: 24px;
+}
+#text.s-text-type-1 h2 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+/* ============================================================================
+   Единый раздел «Маршрут прогулки» (заголовок + кнопка + карта)
+   ============================================================================ */
+#call-to-action.s-call-to-action-type-1 {
+  padding-top: 88px;
+  padding-bottom: 72px;
+}
+#call-to-action .sb-background {
+  background: #f5f5f7 !important; /* фирменный серый фон Apple */
+}
+#call-to-action h2.sb-font-h3 {
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: #1d1d1f;
+}
+
+#call-to-action a.sb-button-primary.route-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b0c0f !important;
+  color: #ede8da !important;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  padding: 16px 40px;
+  min-width: 180px;
+  border-radius: 999px !important;
+  border: none !important;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(11, 12, 15, 0.22);
+  transition: transform 0.22s ease, box-shadow 0.22s ease,
+    background-color 0.22s ease;
+}
+#call-to-action a.sb-button-primary.route-cta-pill:hover {
+  background: #1a1c22 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(11, 12, 15, 0.28);
+}
+#call-to-action a.sb-button-primary.route-cta-pill:active {
+  transform: translateY(0) scale(0.98);
+}
+#call-to-action a.sb-button-primary.route-cta-pill:focus-visible {
+  outline: 2px solid #0b0c0f;
+  outline-offset: 4px;
+}
+#call-to-action .route-cta-pill__text {
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* ============================================================================
+   Карта (Яндекс) внутри раздела «Маршрут прогулки»
+   ============================================================================ */
+#call-to-action #script.route-map-wrapper {
+  margin-top: 32px;
+}
+#script .sb-container {
+  max-width: 100%;
+  padding: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  background: transparent;
+  line-height: 0;
+}
+#script .sb-container iframe {
+  display: block;
+  width: 100% !important;
+  border: 0;
+}
+
+/* ============================================================================
+   Блок «Что вы увидите?» (карточки)
+   ============================================================================ */
+#advantages-blocks {
+  background: #f5f5f7;
+  padding-top: 88px;
+  padding-bottom: 88px;
+}
+#advantages-blocks .sb-background {
+  background: #f5f5f7 !important;
+}
+#advantages-blocks h2 {
+  font-size: clamp(1.8rem, 4.5vw, 3rem);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  margin-bottom: 44px;
+}
+
+#advantages-blocks .s-advantages-blocks-type-4__list {
+  margin: 0 !important;
+}
+#advantages-blocks .sb-row-square {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0 !important;
+}
+#advantages-blocks .sb-row-square::before,
+#advantages-blocks .sb-row-square::after {
+  display: none !important;
+  content: none !important;
+}
+#advantages-blocks .s-advantages-blocks-type-4__item {
+  width: auto !important;
+  max-width: none !important;
+  flex: none !important;
+  float: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+}
+#advantages-blocks .s-advantages-blocks-type-4__wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: 10px;
+  margin: 0 !important;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+#advantages-blocks .s-advantages-blocks-type-4__wrapper:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.14);
+}
+#advantages-blocks .s-advantages-blocks-type-4__image-wrapper {
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 0 !important;
+}
+#advantages-blocks .s-advantages-blocks-type-4__image img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transform: scale(1.01);
+  transition: transform 0.4s ease;
+}
+#advantages-blocks .s-advantages-blocks-type-4__wrapper:hover img {
+  transform: scale(1.05);
+}
+#advantages-blocks .s-advantages-blocks-type-4__text-wrapper {
+  padding: 18px 14px 16px;
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+#advantages-blocks .s-advantages-blocks-type-4__text .sb-font-h5 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+  margin-bottom: 0 !important;
+}
+
+@media screen and (min-width: 640px) and (max-width: 959px) {
+  #advantages-blocks .sb-row-square {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  #advantages-blocks .s-advantages-blocks-type-4__item:last-child {
+    grid-column: 1 / -1;
+  }
+  #advantages-blocks .s-advantages-blocks-type-4__item:last-child .s-advantages-blocks-type-4__wrapper {
+    flex-direction: row;
+    align-items: center;
+    gap: 22px;
+    padding: 10px;
+  }
+  #advantages-blocks .s-advantages-blocks-type-4__item:last-child .s-advantages-blocks-type-4__image-wrapper {
+    flex: 0 0 calc(50% - 11px);
+    width: calc(50% - 11px);
+    height: auto !important;
+    padding-top: 0 !important;
+    aspect-ratio: 4 / 3 !important;
+    border-radius: 18px;
+  }
+  #advantages-blocks .s-advantages-blocks-type-4__item:last-child .s-advantages-blocks-type-4__image {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  #advantages-blocks .s-advantages-blocks-type-4__item:last-child .s-advantages-blocks-type-4__image img {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: auto !important;
+    object-fit: cover !important;
+    object-position: center 22% !important;
+  }
+  #advantages-blocks .s-advantages-blocks-type-4__item:last-child .s-advantages-blocks-type-4__text-wrapper {
+    padding: 12px 16px 12px 4px;
+  }
+}
+
+/* ============================================================================
+   Аудио-плееры (Apple Music / Podcasts стиль)
+   Селекторы выше по специфичности, чем внутренний стиль плеера.
+   ============================================================================ */
+#script-4 {
+  background: #ffffff;
+  border-radius: 0 0 2px 2px;
+  overflow: hidden;
+}
+
+#script-4 .sb-container_no-position {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 28px;
+  max-width: 1120px;
+  padding: 24px 20px 64px;
+}
+
+#script-4 .player {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  background: #ffffff !important;
+  border-radius: 24px !important;
+  padding: 16px !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+#script-4 .player:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.12) !important;
+}
+
+#script-4 .cover {
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  background: #e8e8ed !important;
+  margin-bottom: 16px !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+/* Круглая яблочная кнопка Play с blur-эффектом */
+#script-4 .play-btn {
+  width: 64px !important;
+  height: 64px !important;
+  border: none !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.32) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.45) !important;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+#script-4 .play-btn:hover {
+  background: rgba(255, 255, 255, 0.42) !important;
+  transform: scale(1.04);
+}
+#script-4 .play-btn:active {
+  transform: scale(0.92);
+}
+#script-4 .play-btn svg {
+  width: 26px !important;
+  height: 26px !important;
+  fill: #ffffff !important;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  margin-left: 3px;
+}
+
+#script-4 .title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  color: #1d1d1f !important;
+  margin-bottom: 12px !important;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+/* Ползунок прогресса в Apple-стиле */
+#script-4 .timeline {
+  display: flex;
+  align-items: center;
+}
+#script-4 .timeline input[type="range"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 100% !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  cursor: pointer !important;
+  background: #d9d9e0 !important;
+  outline: none !important;
+}
+#script-4 .timeline input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 50% !important;
+  background: #1d1d1f !important;
+  box-shadow: 0 0 0 3px #ffffff !important;
+  border: none !important;
+}
+#script-4 .timeline input[type="range"]::-moz-range-thumb {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 50% !important;
+  background: #1d1d1f !important;
+  border: 3px solid #ffffff !important;
+}
+
+/* ---------- Кнопка «Наверх» внутри рамки над нижним подбородком ---------- */
+.s-back-to-top__image {
+  bottom: 42px !important;
+  right: 32px !important;
+}
+
+/* ============================================================================
+   Адаптив / смартфоны и низкие экраны (альбомная ориентация)
+   ============================================================================ */
+@media screen and (max-width: 639px) {
+  .site-wrapper > section:not(#main):not(#script-4) > .sb-container {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  #text-2.s-text-type-4,
+  #text-3.s-text-type-2 {
+    padding-top: 44px;
+    padding-bottom: 44px;
+  }
+
+  #text-2 .s-text-type-4__title {
+    font-size: clamp(1.18rem, 4.9vw, 1.42rem);
+    line-height: 1.32;
+  }
+
+  #text-3 .s-text-type-2 h2 {
+    font-size: clamp(1.4rem, 5.8vw, 1.75rem);
+    line-height: 1.24;
+  }
+
+  #text-3 .sb-font-h4 {
+    font-size: clamp(1.02rem, 4.2vw, 1.2rem) !important;
+    line-height: 1.4 !important;
+  }
+
+  #text-2 .s-text-type-4__description,
+  #text-3 .sb-font-p3 {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  #text.s-text-type-1 {
+    padding-top: 40px;
+    padding-bottom: 12px;
+  }
+
+  #text.s-text-type-1 h2 {
+    font-size: clamp(1.8rem, 7.6vw, 2.25rem);
+  }
+
+  #call-to-action.s-call-to-action-type-1 {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  #call-to-action h2.sb-font-h3 {
+    font-size: clamp(1.5rem, 6.4vw, 1.9rem);
+  }
+
+  #call-to-action a.sb-button-primary.route-cta-pill {
+    padding: 14px 34px;
+    min-width: 160px;
+    font-size: 1rem;
+  }
+
+  #call-to-action #script.route-map-wrapper {
+    margin-top: 24px;
+  }
+
+  #script .sb-container {
+    border-radius: 20px;
+  }
+
+  #script .sb-container iframe {
+    height: 300px !important;
+  }
+
+  #advantages-blocks {
+    padding-top: 52px;
+    padding-bottom: 52px;
+  }
+
+  #advantages-blocks h2 {
+    font-size: clamp(1.55rem, 6.4vw, 2rem);
+    margin-bottom: 24px;
+  }
+
+  #advantages-blocks .sb-row-square {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  #advantages-blocks .s-advantages-blocks-type-4__wrapper {
+    border-radius: 22px;
+    padding: 8px;
+  }
+
+  #advantages-blocks .s-advantages-blocks-type-4__image-wrapper {
+    border-radius: 16px;
+  }
+
+  #advantages-blocks .s-advantages-blocks-type-4__text-wrapper {
+    padding: 14px 10px 10px;
+  }
+
+  #advantages-blocks .s-advantages-blocks-type-4__text .sb-font-h5 {
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
+
+  #script-4 {
+    border-radius: 0 0 2px 2px;
+  }
+
+  #script-4 .sb-container_no-position {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 14px 16px 48px;
+  }
+
+  #script-4 .player {
+    border-radius: 22px !important;
+    padding: 14px !important;
+  }
+
+  #script-4 .play-btn {
+    width: 58px !important;
+    height: 58px !important;
+  }
+
+  #script-4 .timeline {
+    padding: 8px 0;
+  }
+
+  #script-4 .timeline input[type="range"]::-webkit-slider-thumb {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  #script-4 .timeline input[type="range"]::-moz-range-thumb {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .s-back-to-top__image {
+    width: 44px !important;
+    height: 44px !important;
+    bottom: 24px !important;
+    right: 16px !important;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  #main .hero-notch-layout__title,
+  .sb-body #main .hero-notch-layout__title.sb-font-title,
+  html body.sb-body #main .hero-notch-layout__title.sb-font-title {
+    font-size: clamp(3.4rem, 17vw, 4.4rem);
+    line-height: 1.08;
+  }
+}
+
+@media screen and (max-height: 520px) {
+  #main .hero-notch-layout__content {
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 64px 28px 20px;
+    gap: 18px;
+  }
+
+  #main .hero-notch-layout__title,
+  .sb-body #main .hero-notch-layout__title.sb-font-title,
+  html body.sb-body #main .hero-notch-layout__title.sb-font-title {
+    font-size: clamp(2.6rem, 11vh, 3.8rem);
+  }
+
+  #main .hero-notch-layout__subtitle {
+    margin-top: 8px;
+    font-size: 0.88rem;
+  }
+
+  #main .hero-notch-layout__cta-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ============================================================================
+   Кинетические анимации кнопок (бархатная плавность, тактильный отклик, без бегающей стрелки)
+   ============================================================================ */
+:root {
+  --btn-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --btn-cushion: cubic-bezier(0.28, 1.26, 0.42, 1);
+  --btn-silky: cubic-bezier(0.22, 1, 0.36, 1);
+  --btn-press: cubic-bezier(0.2, 0.85, 0.35, 1);
+}
+
+/* ---------- 1. Тёплое перламутровое «Liquid Glass» (как на фото, строго ПОД текстом) ---------- */
+.mac-menubar {
+  isolation: isolate;
+}
+
+.mac-menubar__pill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 34px;
+  border-radius: 999px;
+  /* Чистая кремово-белая поверхность 1-в-1 как у кнопки «Далее» */
+  background: linear-gradient(180deg, #f4f0e5 0%, #e7e1d1 100%);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    0 1px 3px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1.5px 0 rgba(11, 12, 15, 0.12);
+  transform-origin: center center;
+  transform: translate3d(
+      calc(var(--pill-x, 0px) + var(--pill-ox, 0px)),
+      calc(-50% + var(--pill-oy, 0px)),
+      0
+    )
+    scaleX(var(--pill-sx, 0.94))
+    scaleY(var(--pill-sy, 0.94));
+  width: var(--pill-w, 0px);
+  opacity: var(--pill-o, 0);
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  will-change: transform, width, opacity;
+  transition: opacity 0.28s var(--btn-silky);
+}
+
+/* Отключаем стеклянные блики и ободки — оставляем чистую поверхность как у «Далее» */
+.mac-menubar__pill::before,
+.mac-menubar__pill::after,
+.mac-menubar__pill-dome,
+.mac-menubar__pill-caustic,
+.mac-menubar__pill-sheen {
+  display: none;
+}
+
+.mac-menubar__pill.is-pill-pulse {
+  animation: notchGlassPulse 0.56s var(--btn-silky);
+}
+
+@keyframes notchGlassPulse {
+  0% {
+    background: linear-gradient(180deg, #faf7ef 0%, #eee8d9 100%);
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.28),
+      0 0 0 0 rgba(244, 240, 229, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1.5px 0 rgba(11, 12, 15, 0.08);
+  }
+  100% {
+    background: linear-gradient(180deg, #f4f0e5 0%, #e7e1d1 100%);
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.28),
+      0 0 0 7px rgba(244, 240, 229, 0),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1.5px 0 rgba(11, 12, 15, 0.12);
+  }
+}
+
+.mac-menubar__link {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(244, 241, 234, 0.92);
+  opacity: 0.92;
+  text-shadow: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: color 0.2s var(--btn-silky), opacity 0.28s var(--btn-silky),
+    transform 0.38s var(--btn-cushion);
+}
+
+/* Резервируем ширину жирного начертания, чтобы шторка никогда не меняла размер */
+.mac-menubar__link::after {
+  content: attr(data-label);
+  font-weight: 600;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  height: 0;
+  line-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mac-menubar.has-glass-focus .mac-menubar__link:not(.is-under-pill) {
+  opacity: 0.68;
+}
+
+.mac-menubar__link:hover,
+.mac-menubar__link:focus-visible {
+  color: #ffffff;
+}
+
+/* Тёмный контрастный текст 1-в-1 как у кнопки «Далее» */
+.mac-menubar__link.is-under-pill,
+.mac-menubar__link.is-under-pill:hover,
+.mac-menubar__link.is-under-pill:focus-visible {
+  color: #0b0c0f;
+  opacity: 1;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.mac-menubar__link:active {
+  transform: scale(0.95);
+  transition-duration: 0.14s;
+}
+
+.mac-menubar__link.is-active {
+  font-weight: 600;
+}
+
+@media screen and (max-width: 1023px) {
+  .mac-menubar__pill {
+    height: 26px;
+  }
+}
+
+@media screen and (max-width: 639px) {
+  .mac-menubar {
+    height: 30px;
+    gap: clamp(10px, 3vw, 18px);
+    padding: 0 14px;
+    border-radius: 0 0 10px 10px;
+  }
+
+  .mac-menubar__pill {
+    height: 24px;
+  }
+}
+
+/* ---------- Общие тактильные волны (двойной silk-ripple + внешний ореол) ---------- */
+.btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0.5;
+  animation: btnRippleExpand 0.92s var(--btn-silky) forwards;
+  z-index: 3;
+}
+
+.btn-ripple--soft {
+  opacity: 0.28;
+  animation: btnRippleSoft 1.05s var(--btn-silky) forwards;
+}
+
+@keyframes btnRippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.46;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes btnRippleSoft {
+  0% {
+    transform: translate(-50%, -50%) scale(0.18);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.4);
+    opacity: 0;
+  }
+}
+
+/* Внешний деликатный ореол от нажатия (не обрезается краями кнопки) */
+.btn-press-halo {
+  position: fixed;
+  pointer-events: none;
+  z-index: 120;
+  border: 1.5px solid rgba(255, 255, 255, 0.68);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 0.82;
+  animation: btnPressHalo 0.78s var(--btn-silky) forwards;
+}
+
+.btn-press-halo--dark {
+  border-color: rgba(11, 12, 15, 0.32);
+  box-shadow: 0 0 16px rgba(11, 12, 15, 0.14);
+}
+
+@keyframes btnPressHalo {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.16, 1.32);
+    opacity: 0;
+  }
+}
+
+/* Бархатный упругий отскок всей кнопки после отпускания */
+@keyframes btnVelvetRebound {
+  0% {
+    scale: 0.945;
+  }
+  42% {
+    scale: 1.052;
+  }
+  74% {
+    scale: 0.994;
+  }
+  100% {
+    scale: 1.028;
+  }
+}
+
+@keyframes btnPlayRebound {
+  0% {
+    scale: 0.89;
+  }
+  40% {
+    scale: 1.15;
+  }
+  72% {
+    scale: 0.985;
+  }
+  100% {
+    scale: 1.09;
+  }
+}
+
+/* Краткая световая вспышка-дыхание по поверхности кнопки при клике */
+.btn-click-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  animation: btnClickSheen 0.62s var(--btn-silky) forwards;
+}
+
+@keyframes btnClickSheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-65%);
+  }
+  30% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(65%);
+  }
+}
+
+/* Слой живого светового ободка (плавно следует за углом курсора --ang) */
+.btn-specular-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--ang, 0deg),
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.92) 40deg,
+    rgba(255, 255, 255, 0.14) 90deg,
+    rgba(255, 255, 255, 0) 168deg,
+    rgba(237, 232, 218, 0.46) 268deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.42s var(--btn-silky);
+}
+
+.is-hovered > .btn-specular-rim,
+*:hover > .btn-specular-rim {
+  opacity: 1;
+}
+
+/* ---------- 2. Главная кнопка «Далее →» (бархатная подушка, спокойная стрелка) ---------- */
+#main .hero-notch-layout__cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transform: perspective(760px)
+    translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0)
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
+  translate: 0 var(--press-y, 0px);
+  scale: var(--press-s, 1);
+  background: linear-gradient(180deg, #f4f0e5 0%, #e7e1d1 100%);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.34),
+    0 2px 6px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 0 rgba(11, 12, 15, 0.12);
+  transition: scale 0.54s var(--btn-cushion),
+    translate 0.42s var(--btn-silky),
+    box-shadow 0.48s var(--btn-silky),
+    background 0.4s var(--btn-silky);
+  will-change: transform, scale, translate, box-shadow;
+}
+
+/* Медленный бархатный луч света при наведении */
+#main .hero-notch-layout__cta::before {
+  content: "";
+  position: absolute;
+  top: -45%;
+  left: -48%;
+  width: 28%;
+  height: 190%;
+  background: linear-gradient(
+    108deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0.2) 64%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-22deg) translateX(0);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+}
+
+/* Мягкий внутренний свет строго внутри поверхности кнопки */
+#main .hero-notch-layout__cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    130px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.16) 42%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.44s var(--btn-silky);
+}
+
+#main .hero-notch-layout__cta:hover::before {
+  opacity: 1;
+  animation: ctaSheenSweep 0.96s var(--btn-silky) forwards;
+}
+
+#main .hero-notch-layout__cta:hover::after {
+  opacity: 1;
+}
+
+@keyframes ctaSheenSweep {
+  0% {
+    transform: skewX(-22deg) translateX(0);
+  }
+  100% {
+    transform: skewX(-22deg) translateX(620%);
+  }
+}
+
+#main .hero-notch-layout__cta:hover {
+  --press-s: 1.032;
+  --press-y: -2px;
+  background: linear-gradient(180deg, #faf7ef 0%, #eee8d9 100%);
+  box-shadow: 0 26px 58px rgba(0, 0, 0, 0.44),
+    0 8px 20px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 0 rgba(11, 12, 15, 0.08);
+}
+
+#main .hero-notch-layout__cta:active {
+  --press-s: 0.945;
+  --press-y: 2px;
+  transition: scale 0.16s var(--btn-press),
+    translate 0.16s var(--btn-press),
+    box-shadow 0.16s var(--btn-press);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26),
+    0 2px 4px rgba(0, 0, 0, 0.18),
+    inset 0 3px 8px rgba(11, 12, 15, 0.16);
+}
+
+#main .hero-notch-layout__cta.is-rebound {
+  animation: btnVelvetRebound 0.62s var(--btn-silky);
+}
+
+#main .hero-notch-layout__cta .btn-specular-rim {
+  background: conic-gradient(
+    from var(--ang, 0deg),
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.96) 36deg,
+    rgba(11, 12, 15, 0.12) 96deg,
+    rgba(255, 255, 255, 0) 182deg,
+    rgba(255, 255, 255, 0.78) 292deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+}
+
+#main .hero-notch-layout__cta-text {
+  position: relative;
+  z-index: 2;
+  transition: transform 0.5s var(--btn-silky),
+    letter-spacing 0.48s var(--btn-silky);
+}
+
+#main .hero-notch-layout__cta:hover .hero-notch-layout__cta-text {
+  transform: translateY(-0.5px);
+  letter-spacing: -0.014em;
+}
+
+#main .hero-notch-layout__cta-icon {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  transform: translate3d(var(--icon-x, 0px), var(--icon-y, 0px), 0);
+  scale: var(--icon-s, 1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: scale 0.52s var(--btn-cushion),
+    box-shadow 0.46s var(--btn-silky),
+    background-color 0.38s var(--btn-silky);
+  will-change: transform, scale;
+}
+
+#main .hero-notch-layout__cta:hover .hero-notch-layout__cta-icon {
+  --icon-s: 1.07;
+  background: #161922;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+#main .hero-notch-layout__cta:active .hero-notch-layout__cta-icon {
+  --icon-s: 0.91;
+  transition-duration: 0.14s;
+}
+
+/* Спокойная, идеально неподвижная стрелка (без бегающей анимации) */
+#main .hero-notch-layout__cta-icon svg,
+#main .hero-notch-layout__cta:hover .hero-notch-layout__cta-icon svg,
+#main .hero-notch-layout__cta:active .hero-notch-layout__cta-icon svg {
+  animation: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+#main .hero-notch-layout__cta .btn-ripple {
+  background: rgba(11, 12, 15, 0.15);
+}
+
+#main .hero-notch-layout__cta .btn-click-sheen {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+}
+
+/* ---------- 3. Тёмная обсидиановая кнопка «Маршрут» (бархатная клавиша) ---------- */
+#call-to-action a.sb-button-primary.route-cta-pill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  transform: perspective(720px)
+    translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0)
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
+  translate: 0 var(--press-y, 0px);
+  scale: var(--press-s, 1);
+  background: linear-gradient(180deg, #101217 0%, #050608 100%) !important;
+  box-shadow: 0 12px 30px rgba(11, 12, 15, 0.28),
+    0 3px 8px rgba(11, 12, 15, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55);
+  transition: scale 0.54s var(--btn-cushion),
+    translate 0.42s var(--btn-silky),
+    box-shadow 0.48s var(--btn-silky),
+    background 0.4s var(--btn-silky);
+  will-change: transform, scale, translate, box-shadow;
+}
+
+/* Медленный кремово-серебряный луч света */
+#call-to-action a.sb-button-primary.route-cta-pill::before {
+  content: "";
+  position: absolute;
+  top: -45%;
+  left: -48%;
+  width: 26%;
+  height: 190%;
+  background: linear-gradient(
+    108deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(237, 232, 218, 0.36) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-22deg) translateX(0);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+}
+
+/* Компактный жемчужный свет строго внутри кнопки */
+#call-to-action a.sb-button-primary.route-cta-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    68px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(237, 232, 218, 0.14) 0%,
+    rgba(237, 232, 218, 0) 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.44s var(--btn-silky);
+}
+
+#call-to-action a.sb-button-primary.route-cta-pill:hover::before {
+  opacity: 1;
+  animation: ctaSheenSweep 0.94s var(--btn-silky) forwards;
+}
+
+#call-to-action a.sb-button-primary.route-cta-pill:hover::after {
+  opacity: 1;
+}
+
+#call-to-action a.sb-button-primary.route-cta-pill .btn-specular-rim {
+  background: conic-gradient(
+    from var(--ang, 0deg),
+    rgba(237, 232, 218, 0.08) 0deg,
+    rgba(255, 251, 238, 0.94) 42deg,
+    rgba(237, 232, 218, 0.12) 96deg,
+    rgba(237, 232, 218, 0.05) 185deg,
+    rgba(237, 232, 218, 0.54) 280deg,
+    rgba(237, 232, 218, 0.08) 360deg
+  );
+}
+
+#call-to-action a.sb-button-primary.route-cta-pill:hover {
+  --press-s: 1.038;
+  --press-y: -2px;
+  background: linear-gradient(180deg, #14171e 0%, #07080b 100%) !important;
+  box-shadow: 0 24px 52px rgba(11, 12, 15, 0.42),
+    0 8px 18px rgba(11, 12, 15, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+#call-to-action a.sb-button-primary.route-cta-pill:active {
+  --press-s: 0.935;
+  --press-y: 2px;
+  transition: scale 0.15s var(--btn-press),
+    translate 0.15s var(--btn-press),
+    box-shadow 0.15s var(--btn-press);
+  box-shadow: 0 5px 14px rgba(11, 12, 15, 0.26),
+    inset 0 3px 8px rgba(0, 0, 0, 0.48);
+}
+
+#call-to-action a.sb-button-primary.route-cta-pill.is-rebound {
+  animation: btnVelvetRebound 0.62s var(--btn-silky);
+}
+
+#call-to-action .route-cta-pill__text {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  transition: transform 0.48s var(--btn-silky),
+    letter-spacing 0.48s var(--btn-silky);
+}
+
+#call-to-action a.sb-button-primary.route-cta-pill:hover .route-cta-pill__text {
+  transform: translateY(-0.5px);
+  letter-spacing: 0.022em;
+}
+
+#call-to-action a.sb-button-primary.route-cta-pill .btn-ripple {
+  background: rgba(237, 232, 218, 0.32);
+}
+
+/* ---------- 4. Стеклянные кнопки Play / Pause в аудиогиде ---------- */
+#script-4 .play-btn {
+  overflow: visible !important;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) !important;
+  scale: var(--press-s, 1);
+  transition: scale 0.54s var(--btn-cushion),
+    background 0.4s var(--btn-silky),
+    box-shadow 0.48s var(--btn-silky) !important;
+  will-change: transform, scale, box-shadow;
+}
+
+/* Плавный вращающийся световой ободок на стекле */
+#script-4 .play-btn::before {
+  content: "";
+  position: absolute;
+  inset: -2.5px;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.96) 0deg,
+    rgba(255, 255, 255, 0.14) 90deg,
+    rgba(255, 255, 255, 0.04) 190deg,
+    rgba(237, 232, 218, 0.88) 305deg,
+    rgba(255, 255, 255, 0.96) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--btn-silky);
+}
+
+/* Мягкая звуковая волна при наведении и воспроизведении */
+#script-4 .play-btn::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.75px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 12px rgba(11, 12, 15, 0.28),
+    inset 0 0 8px rgba(11, 12, 15, 0.14);
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+
+/* Бархатный двойной акустический импульс на каждый клик/тап */
+.btn-sonic-burst {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 16px rgba(11, 12, 15, 0.24);
+  pointer-events: none;
+  opacity: 0;
+  animation: sonicBurst 0.95s var(--btn-silky) forwards;
+  z-index: 1;
+}
+
+.btn-sonic-burst--delay {
+  animation-delay: 0.16s;
+  border-width: 1.5px;
+  border-color: rgba(237, 232, 218, 0.9);
+}
+
+@keyframes sonicBurst {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.86;
+  }
+  100% {
+    transform: scale(2.25);
+    opacity: 0;
+  }
+}
+
+#script-4 .play-btn:hover {
+  --press-s: 1.11;
+  background: rgba(18, 20, 26, 0.44) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+
+#script-4 .play-btn:hover::before,
+#script-4 .play-btn.is-playing::before {
+  opacity: 1;
+  animation: playRingSpin 3.6s linear infinite;
+}
+
+#script-4 .play-btn.is-playing::before {
+  animation-duration: 2.9s;
+}
+
+#script-4 .play-btn:hover::after {
+  animation: sonicPulse 1.85s var(--btn-silky) infinite;
+}
+
+#script-4 .play-btn.is-playing::after {
+  animation: sonicPulse 2.1s var(--btn-silky) infinite;
+}
+
+#script-4 .play-btn:active {
+  --press-s: 0.87 !important;
+  transition: scale 0.14s var(--btn-press) !important;
+}
+
+#script-4 .play-btn.is-rebound {
+  animation: btnPlayRebound 0.6s var(--btn-silky);
+}
+
+#script-4 .play-btn svg {
+  position: relative;
+  z-index: 2;
+  transition: transform 0.48s var(--btn-cushion);
+}
+
+#script-4 .play-btn:hover svg {
+  transform: scale(1.08);
+}
+
+#script-4 .play-btn.is-icon-pop svg {
+  animation: playIconPop 0.48s var(--btn-silky);
+}
+
+@keyframes playIconPop {
+  0% {
+    transform: scale(0.7) rotate(-10deg);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+#script-4 .play-btn.is-playing svg {
+  margin-left: 0;
+}
+
+@keyframes playRingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sonicPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.82;
+  }
+  100% {
+    transform: scale(1.66);
+    opacity: 0;
+  }
+}
+
+/* ---------- 5. Кнопка «Наверх» с живой рамкой прогресса прокрутки ---------- */
+.s-back-to-top__image {
+  position: fixed;
+  overflow: hidden;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  translate: 0 var(--press-y, 0px);
+  scale: var(--press-s, 1);
+  transition: scale 0.52s var(--btn-cushion),
+    translate 0.4s var(--btn-silky),
+    box-shadow 0.46s var(--btn-silky),
+    background-color 0.34s var(--btn-silky),
+    opacity 0.34s var(--btn-silky) !important;
+  will-change: transform, scale, translate;
+}
+
+/* Живая шкала прокрутки, повторяющая скругление кнопки */
+.s-back-to-top__image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.95) 0deg var(--scroll-deg, 0deg),
+    rgba(255, 255, 255, 0.18) var(--scroll-deg, 0deg) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.s-back-to-top__image:hover {
+  --press-s: 1.09;
+  --press-y: -2px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3) !important;
+}
+
+.s-back-to-top__image:hover svg {
+  animation: backTopBreath 0.72s var(--btn-silky);
+}
+
+.s-back-to-top__image:active {
+  --press-s: 0.9;
+  --press-y: 2px;
+  transition: scale 0.14s var(--btn-press), translate 0.14s var(--btn-press) !important;
+}
+
+.s-back-to-top__image.is-rebound {
+  animation: btnVelvetRebound 0.58s var(--btn-silky);
+}
+
+.s-back-to-top__image .btn-ripple {
+  background: rgba(11, 12, 15, 0.16);
+}
+
+@keyframes backTopBreath {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* Отключение ховер-анимаций на сенсорных экранах (остаются ripple, halo и press rebound) */
+@media (hover: none) {
+  .mac-menubar__pill,
+  .btn-specular-rim {
+    display: none;
+  }
+
+  .mac-menubar__link.is-under-pill,
+  .mac-menubar__link.is-under-pill:hover,
+  .mac-menubar__link.is-under-pill:focus-visible {
+    color: #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mac-menubar__pill,
+  .mac-menubar__pill::after,
+  .btn-specular-rim,
+  .btn-ripple,
+  .btn-press-halo,
+  .btn-click-sheen,
+  .btn-sonic-burst,
+  #main .hero-notch-layout__cta,
+  #main .hero-notch-layout__cta::before,
+  #main .hero-notch-layout__cta-icon,
+  #call-to-action a.sb-button-primary.route-cta-pill,
+  #call-to-action a.sb-button-primary.route-cta-pill::before,
+  #script-4 .play-btn,
+  #script-4 .play-btn::before,
+  #script-4 .play-btn::after,
+  .s-back-to-top__image,
+  .s-back-to-top__image::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    scale: 1 !important;
+    translate: 0 0 !important;
+  }
+}
+
+
+
