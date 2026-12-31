@@ -11,8 +11,9 @@ const HOST = '0.0.0.0';
 
 app.disable('x-powered-by');
 
-app.use('/assets/aistudio', express.static(path.join(__dirname, 'public', 'assets', 'aistudio')));
-app.use('/assets', express.static(path.join(__dirname, 'assets')));
+app.use('/assets/aistudio', express.static(path.join(__dirname, 'public', 'assets', 'aistudio'), { maxAge: '7d' }));
+app.use('/assets/img', express.static(path.join(__dirname, 'assets', 'img'), { maxAge: '7d' }));
+app.use('/assets', express.static(path.join(__dirname, 'assets'), { maxAge: 0 }));
 
 app.get(['/', '/index.html'], (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
